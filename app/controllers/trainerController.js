@@ -32,6 +32,8 @@ const getAllTrainers = async (req, res) => {
 
     query = query.skip(skip).limit(limit);
 
+    query = query.populate("pokemon");
+
     const trainers = await query;
 
     console.log("====================");
