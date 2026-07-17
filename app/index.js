@@ -3,6 +3,7 @@ const app = express();
 const routeHandler = require("./routes");
 
 app.use(express.json());
+app.set("query parser", "extended");
 
 app.get("/", (req, res) => {
   res.status(200).json({ message: "API is running", success: true });

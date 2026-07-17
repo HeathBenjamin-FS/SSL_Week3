@@ -2,10 +2,48 @@ const Trainer = require("../models/Trainer");
 
 const getAllTrainers = async (req, res) => {
   try {
-    const trainers = await Trainer.find({}).populate("pokemon");
+    let queryObj = { ...req.query };
+
+    const excludedFields = ["select", "sort", "page", "limit"];
+    excludedFields.forEach((field) => delete queryObj[field]);
+
+    let queryStr = JSON.stringify(queryObj);
+    queryStr = queryStr.replace(/\b(gte|gt|lte|lt)\b/g, (match) => `$${match}`);
+
+    let query = Trainer.find(JSON.parse(queryStr));
+
+    if (req.query.select) {
+      const fields = req.query.select.split(",").join(" ");
+
+      query = query.select(fields);
+    }
+
+    if (req.query.sort) {
+      const sortBy = req.query.sort.split(",").join(" ");
+      query = query.sort(sortBy);
+    } else {
+      query = query.sort("-createdAt");
+    }
+
+    const page = parseInt(req.query.page, 10) || 1;
+    const limit = parseInt(req.query.limit, 10) || 2;
+
+    const skip = (page - 1) * limit;
+
+    query = query.skip(skip).limit(limit);
+
+    const trainers = await query;
+
+    console.log("====================");
+    console.log("Query Params:", req.query);
+    console.log("Filtered Object", JSON.parse(queryStr));
+    console.log("====================");
+
     res.status(200).json({
       success: true,
+      count: trainers.length,
       data: trainers,
+      page: page,
       method: req.method,
       message: "Trainer router request made!",
     });
