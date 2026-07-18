@@ -3,7 +3,6 @@ const Trainer = require("../models/Trainer");
 
 const getAllPokemon = async (req, res) => {
   try {
-    // const pokemon = await Pokemon.find({}).populate("trainer");
     let queryObj = { ...req.query };
 
     const excludedFields = ["select", "sort", "page", "limit"];
